@@ -1,0 +1,62 @@
+# ═══════════════════════════════════════════════════════════════════
+# .claspignore - Arquivos a ignorar no clasp push
+# ═══════════════════════════════════════════════════════════════════
+
+# Documentação (não precisa no Apps Script)
+**/*.md
+**/README*
+**/SETUP.md
+**/GUIA*.md
+**/ANALISE*.md
+**/STATUS*.md
+**/CORRECOES*.md
+**/CONFIGURAR*.md
+**/VALIDADOR*.md
+**/CHECKLIST*.md
+**/RELATORIO*.md
+**/RESUMO*.md
+**/SOLUCAO*.md
+**/ACAO*.md
+**/INDEX.md
+
+# Python (executar no Colab, não no Apps Script)
+**/*.py
+**/__pycache__/
+**/*.pyc
+**/validador*.py
+**/gerador*.py
+**/visualizador*.py
+**/ATUALIZAR_IDS.py
+
+# Configuração local
+**/.vscode/
+**/.git/
+**/node_modules/
+**/.env
+**/.env.local
+
+# Conflitos conhecidos
+**/Controller.gs
+**/Controller.js
+**/Code.gs
+**/Config.gs
+
+# JSON de configuração (já está nas Properties)
+**/esquemas*.json
+
+# Arquivos temporários
+**/*.tmp
+**/*.bak
+**/*.swp
+**/~*
+**/*.log
+
+# HTML de setup (não precisa no servidor)
+**/SETUP.html
+**/DEPLOYMENT.html
+
+# Licença e Git
+**/LICENSE
+**/.gitignore
+**/.gitattributes
+**/.clasp.json

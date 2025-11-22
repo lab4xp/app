@@ -1,0 +1,27 @@
+{
+  "scriptId": "19d0JGeydN1gf-4WrmcLlKMfc7ZFNmn9OeNHE2bqTh5tFdFYXmKjG58hw",
+  "rootDir": ".",
+  "scriptExtensions": [
+    ".js",
+    ".gs"
+  ],
+  "htmlExtensions": [
+    ".html"
+  ],
+  "jsonExtensions": [
+    ".json"
+  ],
+  "filePushOrder": [],
+  "skipSubdirectories": true,
+  "ignore": [
+    "**/*.py",
+    "**/*.ps1",
+    "**/*.md",
+    "**/*.txt",
+    "**/*.log",
+    ".vscode/**",
+    "outputs/**",
+    "node_modules/**",
+    ".git/**"
+  ]
+}

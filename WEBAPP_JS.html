@@ -1,0 +1,441 @@
+<script>
+// Estado global
+const state = {
+    currentPage: 'dashboard',
+    reports: [],
+    config: {
+        spreadsheetId: '1DomMU7g6etRO9G2CbCHgIxCvaUW-QxbQYyIstWkDKVY'
+    }
+};
+
+// Inicialização
+document.addEventListener('DOMContentLoaded', function() {
+    loadState();
+    showPage('dashboard');
+});
+
+// Gerenciamento de páginas
+function showPage(pageName) {
+    state.currentPage = pageName;
+    
+    // Atualizar navbar
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.dataset.page === pageName) {
+            link.classList.add('active');
+        }
+    });
+    
+    // Carregar conteúdo da página
+    const template = document.getElementById('page-' + pageName);
+    if (template) {
+        document.getElementById('main-content').innerHTML = template.innerHTML;
+        
+        // Inicializar página específica
+        if (pageName === 'dashboard') {
+            initDashboard();
+        } else if (pageName === 'relatorios') {
+            initRelatorios();
+        } else if (pageName === 'config') {
+            initConfig();
+        }
+    }
+}
+
+// Dashboard
+function initDashboard() {
+    document.getElementById('total-analises').textContent = state.reports.length;
+}
+
+function startAnalysis(abaId) {
+    showPage('analise');
+    setTimeout(() => {
+        document.getElementById('select-aba').value = abaId;
+    }, 100);
+}
+
+// Análise
+function executeAnalysis() {
+    const aba = document.getElementById('select-aba').value;
+    const tipo = document.getElementById('select-tipo').value;
+    
+    if (!aba) {
+        showToast('Selecione uma aba', 'warning');
+        return;
+    }
+    
+    showProgressSteps();
+    
+    google.script.run
+        .withSuccessHandler(onAnalysisSuccess)
+        .withFailureHandler(onAnalysisError)
+        .analyzeWithGemini(state.config.spreadsheetId, aba, tipo);
+}
+
+function onAnalysisSuccess(result) {
+    hideLoading();
+    showToast('Análise concluída com sucesso!', 'success');
+    
+    // Salvar relatório
+    const report = {
+        id: Date.now(),
+        date: new Date().toISOString(),
+        sheetName: document.getElementById('select-aba').value,
+        analysisType: document.getElementById('select-tipo').value,
+        result: result
+    };
+    
+    state.reports.push(report);
+    saveState();
+    
+    // Mostrar resultado
+    displayResult(result);
+}
+
+function onAnalysisError(error) {
+    hideLoading();
+    showErrorRecovery(error);
+}
+
+function displayResult(result) {
+    const container = document.getElementById('result-container');
+    container.classList.remove('hidden');
+    
+    let html = `
+        <div class="card">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title">📊 Resultado da Análise</h3>
+                <button onclick="copyResultToClipboard()" class="btn-small" title="Copiar Relatório">📋 Copiar</button>
+            </div>
+            <div class="card-body" id="analysis-content">
+    `;
+    
+    // Scores
+    if (result.qualidade_geral) {
+        html += `
+            <div class="score-display">
+                <div class="score-value">${result.qualidade_geral}/100</div>
+                <div class="score-label">Qualidade Geral</div>
+            </div>
+        `;
+        
+        // Confidence Score
+        const confidence = result.confianca || result.qualidade_geral;
+        html += renderConfidenceScore('Confiança da Análise', confidence);
+    }
+    
+    // Problemas
+    if (result.problemas_criticos && result.problemas_criticos.length > 0) {
+        html += '<h4 style="margin-top: 2rem;">🔴 Problemas Críticos</h4><ul class="problem-list">';
+        result.problemas_criticos.forEach(p => {
+            html += `<li class="problem-item critical">${formatText(p)}</li>`;
+        });
+        html += '</ul>';
+    }
+    
+    // Sugestões
+    if (result.sugestoes && result.sugestoes.length > 0) {
+        html += '<h4 style="margin-top: 2rem;">💡 Sugestões</h4><ul class="problem-list">';
+        result.sugestoes.forEach(s => {
+            html += `<li class="problem-item success">${formatText(s)}</li>`;
+        });
+        html += '</ul>';
+    }
+    
+    html += '</div></div>';
+    container.innerHTML = html;
+    
+    // Scroll para resultado
+    container.scrollIntoView({ behavior: 'smooth' });
+}
+
+/**
+ * Formata texto simples convertendo **texto** para negrito
+ */
+function formatText(text) {
+    if (!text) return '';
+    return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+}
+
+function copyResultToClipboard() {
+    const content = document.getElementById('analysis-content').innerText;
+    navigator.clipboard.writeText(content).then(() => {
+        showToast('Relatório copiado!', 'success');
+    });
+}
+
+function renderConfidenceScore(label, value) {
+    // Adicionado nível 'critical' para scores baixos
+    let level = 'low';
+    if (value >= 70) level = 'high';
+    else if (value >= 40) level = 'medium';
+    else level = 'critical'; // Novo nível para vermelho/alerta
+
+    return `
+        <div class="confidence-score">
+            <div class="confidence-label">
+                <span>${label}</span>
+                <span class="confidence-value">${value}%</span>
+            </div>
+            <div class="confidence-bar">
+                <div class="confidence-fill ${level}" style="width: ${value}%"></div>
+            </div>
+        </div>
+    `;
+}
+
+// Relatórios
+function initRelatorios() {
+    const container = document.getElementById('reports-list');
+    
+    if (state.reports.length === 0) {
+        container.innerHTML = '<p style="text-align: center; color: #666; padding: 2rem;">Nenhum relatório ainda. Faça sua primeira análise!</p>';
+        return;
+    }
+    
+    let html = '';
+    state.reports.slice().reverse().forEach(report => {
+        const date = new Date(report.date).toLocaleString('pt-BR');
+        html += `
+            <div class="priority-item" onclick="viewReport(${report.id})">
+                <div class="priority-badge">📊</div>
+                <div class="priority-content">
+                    <div class="priority-name">${report.sheetName}</div>
+                    <div class="priority-impact">${date}</div>
+                </div>
+                <div class="priority-arrow">→</div>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+function viewReport(reportId) {
+    const report = state.reports.find(r => r.id === reportId);
+    if (report) {
+        showPage('analise');
+        setTimeout(() => {
+            displayResult(report.result);
+        }, 100);
+    }
+}
+
+// Configurações
+function initConfig() {
+    document.getElementById('spreadsheet-id').value = state.config.spreadsheetId;
+}
+
+function saveConfig() {
+    state.config.spreadsheetId = document.getElementById('spreadsheet-id').value;
+    saveState();
+    showToast('Configuração salva!', 'success');
+}
+
+function testGeminiConnection() {
+    showLoading('Testando conexão...');
+    
+    google.script.run
+        .withSuccessHandler(function() {
+            hideLoading();
+            showToast('Conexão OK! Gemini configurado corretamente.', 'success');
+        })
+        .withFailureHandler(function(error) {
+            hideLoading();
+            showToast('Erro: ' + error.message, 'error');
+        })
+        .testGeminiAPI();
+}
+
+// Utilitários
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    
+    const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+    toast.innerHTML = `<span>${icons[type]} ${message}</span>`;
+    
+    container.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.remove();
+    }, 3000);
+}
+
+function showLoading(text = 'Processando...') {
+    const overlay = document.getElementById('loading-overlay');
+    overlay.querySelector('.loading-text').textContent = text;
+    overlay.classList.add('active');
+}
+
+function hideLoading() {
+    document.getElementById('loading-overlay').classList.remove('active');
+}
+
+function showProgressSteps() {
+    const overlay = document.getElementById('loading-overlay');
+    overlay.innerHTML = `
+        <div class="spinner"></div>
+        <p class="loading-text">Analisando com Gemini AI...</p>
+        <div class="progress-steps">
+            <div class="progress-step active" data-step="1">
+                <div class="progress-step-icon">🔌</div>
+                <div class="progress-step-label">Conectando</div>
+                <div class="progress-step-arrow">→</div>
+            </div>
+            <div class="progress-step" data-step="2">
+                <div class="progress-step-icon">📊</div>
+                <div class="progress-step-label">Processando</div>
+                <div class="progress-step-arrow">→</div>
+            </div>
+            <div class="progress-step" data-step="3">
+                <div class="progress-step-icon">🤖</div>
+                <div class="progress-step-label">Analisando</div>
+                <div class="progress-step-arrow">→</div>
+            </div>
+            <div class="progress-step" data-step="4">
+                <div class="progress-step-icon">✅</div>
+                <div class="progress-step-label">Finalizando</div>
+            </div>
+        </div>
+    `;
+    overlay.classList.add('active');
+    
+    // Simular progresso das etapas
+    let currentStep = 1;
+    const stepInterval = setInterval(() => {
+        if (currentStep < 4) {
+            // Marcar etapa atual como completa
+            const current = overlay.querySelector(`[data-step="${currentStep}"]`);
+            if (current) {
+                current.classList.remove('active');
+                current.classList.add('completed');
+            }
+            
+            // Ativar próxima etapa
+            currentStep++;
+            const next = overlay.querySelector(`[data-step="${currentStep}"]`);
+            if (next) {
+                next.classList.add('active');
+            }
+        }
+    }, 1500);
+    
+    // Guardar interval para limpar depois
+    overlay.dataset.stepInterval = stepInterval;
+}
+
+function showErrorRecovery(error) {
+    const overlay = document.getElementById('loading-overlay');
+    
+    // Determinar tipo de erro e sugestões
+    const errorType = detectErrorType(error.message);
+    const suggestions = getErrorSuggestions(errorType);
+    
+    overlay.innerHTML = `
+        <div class="error-recovery">
+            <div class="error-icon">⚠️</div>
+            <h3 class="error-title">Ops! Algo deu errado</h3>
+            <p class="error-message">${error.message}</p>
+            
+            <div class="error-suggestions">
+                <h4>💡 Possíveis soluções:</h4>
+                <ul>
+                    ${suggestions.map(s => `<li>${s}</li>`).join('')}
+                </ul>
+            </div>
+            
+            <div class="error-actions">
+                <button class="btn btn-primary" onclick="retryAnalysis()">
+                    🔄 Tentar Novamente
+                </button>
+                <button class="btn btn-secondary" onclick="hideLoading()">
+                    ✕ Fechar
+                </button>
+            </div>
+        </div>
+    `;
+    
+    overlay.classList.add('active');
+}
+
+function detectErrorType(message) {
+    const msg = message.toLowerCase();
+    
+    if (msg.includes('api') || msg.includes('key') || msg.includes('auth')) {
+        return 'api_key';
+    } else if (msg.includes('network') || msg.includes('timeout') || msg.includes('connection')) {
+        return 'network';
+    } else if (msg.includes('permission') || msg.includes('access')) {
+        return 'permission';
+    } else if (msg.includes('quota') || msg.includes('limit')) {
+        return 'quota';
+    } else {
+        return 'unknown';
+    }
+}
+
+function getErrorSuggestions(errorType) {
+    const suggestions = {
+        api_key: [
+            'Verifique se a API Key do Gemini está configurada corretamente',
+            'Acesse as Configurações e teste a conexão com o Gemini',
+            'Certifique-se de que a API Key tem permissões adequadas'
+        ],
+        network: [
+            'Verifique sua conexão com a internet',
+            'Tente novamente em alguns segundos',
+            'Verifique se há problemas com o serviço do Google'
+        ],
+        permission: [
+            'Verifique as permissões da planilha',
+            'Certifique-se de ter acesso de edição',
+            'Reautorize o script se necessário'
+        ],
+        quota: [
+            'Você atingiu o limite de requisições da API',
+            'Aguarde alguns minutos antes de tentar novamente',
+            'Considere usar uma API Key com quota maior'
+        ],
+        unknown: [
+            'Tente executar a análise novamente',
+            'Verifique se todos os dados estão corretos',
+            'Entre em contato com o suporte se o problema persistir'
+        ]
+    };
+    
+    return suggestions[errorType] || suggestions.unknown;
+}
+
+function retryAnalysis() {
+    hideLoading();
+    setTimeout(() => {
+        executeAnalysis();
+    }, 300);
+}
+
+function toggleTheme() {
+    const body = document.body;
+    const currentTheme = body.getAttribute('data-theme') || 'light';
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    
+    body.setAttribute('data-theme', newTheme);
+    document.getElementById('theme-icon').textContent = newTheme === 'light' ? '🌙' : '☀️';
+    
+    localStorage.setItem('theme', newTheme);
+    showToast(`Tema ${newTheme === 'light' ? 'claro' : 'escuro'} ativado`, 'success');
+}
+
+// Persistência
+function saveState() {
+    localStorage.setItem('lab4xp_state', JSON.stringify(state));
+}
+
+function loadState() {
+    const saved = localStorage.getItem('lab4xp_state');
+    if (saved) {
+        Object.assign(state, JSON.parse(saved));
+    }
+}
+</script>

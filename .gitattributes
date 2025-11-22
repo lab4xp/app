@@ -1,0 +1,39 @@
+# Git Attributes - Configuração de tratamento de arquivos
+
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Python
+*.py text eol=lf
+*.ipynb text eol=lf
+
+# Google Apps Script
+*.gs text eol=lf
+
+# Web
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+
+# Documentation
+*.md text eol=lf
+*.txt text eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+
+# Archives
+*.zip binary
+*.tar binary
+*.gz binary
+
+# Linguist overrides
+*.gs linguist-language=JavaScript
+*.ipynb linguist-documentation=false
+*.md linguist-documentation

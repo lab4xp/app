@@ -1,0 +1,564 @@
+<style>
+/* ═══════════════════════════════════════════════════════════════════
+   🎨 CSS MOBILE ENHANCED - Samsung & iPhone Optimized
+   Otimizado para: Samsung S20/S21/S22 e iPhone 12/13/14
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Safe Area Insets (iPhone notch/island) */
+:root {
+    --safe-area-top: env(safe-area-inset-top, 0px);
+    --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-area-left: env(safe-area-inset-left, 0px);
+    --safe-area-right: env(safe-area-inset-right, 0px);
+}
+
+/* Viewport Meta (adicionar no HTML) */
+/* <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"> */
+
+/* ═══════════════════════════════════════════════════════════════════
+   SAMSUNG S20/S21/S22 SPECIFIC (360x800, 360x780, 360x800)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Samsung S20/S21/S22 Portrait */
+@media only screen 
+  and (min-device-width: 360px) 
+  and (max-device-width: 412px)
+  and (orientation: portrait) {
+    
+    :root {
+        --spacing-xs: 0.5rem;
+        --spacing-sm: 0.75rem;
+        --spacing-md: 1rem;
+        --spacing-lg: 1.25rem;
+        --text-xs: 0.75rem;
+        --text-sm: 0.875rem;
+        --text-base: 0.9375rem;
+    }
+    
+    .navbar {
+        padding: 0.75rem 1rem;
+        min-height: 56px;
+    }
+    
+    .navbar-brand {
+        font-size: 1.125rem;
+    }
+    
+    .main-content {
+        padding: 0.875rem;
+        padding-bottom: 70px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+    }
+    
+    .stat-card {
+        padding: 0.875rem;
+    }
+    
+    .stat-value {
+        font-size: 1.375rem;
+    }
+    
+    .card {
+        padding: 0.875rem;
+        margin-bottom: 0.875rem;
+    }
+    
+    .btn {
+        min-height: 48px;
+        font-size: 0.9375rem;
+    }
+    
+    /* Bottom Navigation */
+    .navbar-menu.mobile-nav {
+        padding: 0.5rem 0;
+        padding-bottom: calc(0.5rem + var(--safe-area-bottom));
+    }
+    
+    .nav-link {
+        min-width: 70px;
+        padding: 0.5rem;
+    }
+    
+    .nav-link .nav-icon {
+        font-size: 1.375rem;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   IPHONE 12/13/14 SPECIFIC (390x844)
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* iPhone 12/13/14 Portrait */
+@media only screen 
+  and (device-width: 390px) 
+  and (device-height: 844px) 
+  and (-webkit-device-pixel-ratio: 3)
+  and (orientation: portrait) {
+    
+    /* Navbar com safe area */
+    .navbar {
+        padding-top: calc(0.75rem + var(--safe-area-top));
+        padding-left: calc(1rem + var(--safe-area-left));
+        padding-right: calc(1rem + var(--safe-area-right));
+    }
+    
+    /* Main content com safe area */
+    .main-content {
+        padding-left: calc(1rem + var(--safe-area-left));
+        padding-right: calc(1rem + var(--safe-area-right));
+        padding-bottom: calc(70px + var(--safe-area-bottom));
+    }
+    
+    /* Bottom nav com safe area */
+    .navbar-menu.mobile-nav {
+        padding-bottom: calc(0.5rem + var(--safe-area-bottom));
+        padding-left: var(--safe-area-left);
+        padding-right: var(--safe-area-right);
+    }
+    
+    /* Otimizações para Dynamic Island */
+    .toast-container {
+        top: calc(1rem + var(--safe-area-top) + 60px);
+    }
+}
+
+/* iPhone 12 Mini (375x812) */
+@media only screen 
+  and (device-width: 375px) 
+  and (device-height: 812px) 
+  and (-webkit-device-pixel-ratio: 3)
+  and (orientation: portrait) {
+    
+    :root {
+        --spacing-xs: 0.5rem;
+        --spacing-sm: 0.625rem;
+        --spacing-md: 0.875rem;
+        --text-xs: 0.75rem;
+        --text-sm: 0.8125rem;
+    }
+    
+    .navbar {
+        padding-top: calc(0.625rem + var(--safe-area-top));
+    }
+    
+    .stats-grid {
+        gap: 0.625rem;
+    }
+    
+    .stat-card {
+        padding: 0.75rem;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   UNIVERSAL MOBILE OPTIMIZATIONS
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* All Mobile Devices */
+@media (max-width: 767px) {
+    
+    /* Prevent zoom on input focus */
+    input[type="text"],
+    input[type="number"],
+    input[type="email"],
+    input[type="tel"],
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+    
+    /* Touch-friendly tap targets */
+    button,
+    a,
+    .btn,
+    .nav-link,
+    .btn-icon {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    
+    /* Smooth scrolling */
+    * {
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    /* Disable text selection on UI elements */
+    .navbar,
+    .btn,
+    .nav-link,
+    .card-header {
+        -webkit-user-select: none;
+        user-select: none;
+    }
+    
+    /* Enable text selection on content */
+    .card-body,
+    .main-content p,
+    .main-content li {
+        -webkit-user-select: text;
+        user-select: text;
+    }
+    
+    /* Optimize images */
+    img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+    }
+    
+    /* Responsive tables */
+    table {
+        width: 100%;
+        overflow-x: auto;
+        display: block;
+    }
+    
+    /* Modal/Dialog full screen on mobile */
+    .modal,
+    .dialog {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+        max-width: 100%;
+        max-height: 100%;
+    }
+    
+    /* Swipe gestures hint */
+    .swipeable {
+        touch-action: pan-y;
+    }
+    
+    /* Pull to refresh space */
+    body {
+        overscroll-behavior-y: contain;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   LANDSCAPE OPTIMIZATIONS
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* All Mobile Landscape */
+@media (max-width: 896px) and (orientation: landscape) {
+    
+    .navbar {
+        padding: 0.5rem 1rem;
+        min-height: 48px;
+    }
+    
+    .navbar-brand {
+        font-size: 1rem;
+    }
+    
+    .main-content {
+        padding: 0.75rem 1rem;
+        padding-bottom: 1rem;
+    }
+    
+    /* Hide bottom nav in landscape, show top nav */
+    .navbar-menu.mobile-nav {
+        display: none;
+    }
+    
+    .navbar-menu {
+        display: flex;
+        position: static;
+        flex-direction: row;
+        gap: 0.5rem;
+        padding: 0;
+        box-shadow: none;
+    }
+    
+    .nav-link {
+        flex-direction: row;
+        min-width: auto;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+    }
+    
+    .nav-link .nav-icon {
+        font-size: 1.125rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.75rem;
+    }
+    
+    .stat-card {
+        padding: 0.75rem;
+    }
+    
+    .stat-value {
+        font-size: 1.25rem;
+    }
+    
+    .stat-label {
+        font-size: 0.75rem;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   DARK MODE SUPPORT
+   ═══════════════════════════════════════════════════════════════════ */
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --dark: #ffffff;
+        --light: #1a1a1a;
+        --border: #333333;
+    }
+    
+    body {
+        background: #121212;
+        color: #ffffff;
+    }
+    
+    .navbar,
+    .card,
+    .stat-card {
+        background: #1e1e1e;
+        color: #ffffff;
+    }
+    
+    .navbar-menu.mobile-nav {
+        background: #1e1e1e;
+        box-shadow: 0 -2px 8px rgba(0,0,0,0.5);
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        background: #2a2a2a;
+        border-color: #444444;
+        color: #ffffff;
+    }
+    
+    .btn-secondary {
+        background: #2a2a2a;
+        color: #ffffff;
+        border-color: #444444;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PERFORMANCE OPTIMIZATIONS
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Hardware acceleration */
+.navbar,
+.navbar-menu,
+.btn,
+.card,
+.modal {
+    transform: translateZ(0);
+    will-change: transform;
+}
+
+/* Reduce animations on low-end devices */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ACCESSIBILITY ENHANCEMENTS
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Focus visible for keyboard navigation */
+*:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+    .btn,
+    .card,
+    .navbar {
+        border: 2px solid currentColor;
+    }
+}
+
+/* Large text support */
+@media (min-width: 320px) and (max-width: 767px) {
+    html {
+        font-size: 16px;
+    }
+    
+    @media (min-resolution: 2dppx) {
+        html {
+            font-size: 15px;
+        }
+    }
+    
+    @media (min-resolution: 3dppx) {
+        html {
+            font-size: 14px;
+        }
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   SPECIFIC DEVICE FIXES
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Fix for Samsung Internet Browser */
+@supports (-webkit-appearance: none) {
+    select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 12px;
+        padding-right: 2.5rem;
+    }
+}
+
+/* Fix for iOS Safari bounce */
+@supports (-webkit-touch-callout: none) {
+    body {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+    
+    .main-content {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        height: calc(100vh - 56px - 60px);
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   RESPONSIVE IMAGES & MEDIA
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Responsive images */
+img,
+video,
+iframe {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Chart containers */
+.chart-container {
+    position: relative;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 767px) {
+    .chart-container {
+        margin-left: -1rem;
+        margin-right: -1rem;
+        padding: 0 1rem;
+    }
+    
+    .chart-container canvas {
+        min-width: 300px;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   LOADING STATES - MOBILE OPTIMIZED
+   ═══════════════════════════════════════════════════════════════════ */
+
+.skeleton {
+    background: linear-gradient(
+        90deg,
+        #f0f0f0 25%,
+        #e0e0e0 50%,
+        #f0f0f0 75%
+    );
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+@media (prefers-color-scheme: dark) {
+    .skeleton {
+        background: linear-gradient(
+            90deg,
+            #2a2a2a 25%,
+            #1a1a1a 50%,
+            #2a2a2a 75%
+        );
+        background-size: 200% 100%;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   PRINT STYLES
+   ═══════════════════════════════════════════════════════════════════ */
+
+@media print {
+    .navbar,
+    .navbar-menu,
+    .btn,
+    .toast-container {
+        display: none !important;
+    }
+    
+    .main-content {
+        padding: 0;
+        max-width: 100%;
+    }
+    
+    .card {
+        break-inside: avoid;
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   UTILITY CLASSES - MOBILE SPECIFIC
+   ═══════════════════════════════════════════════════════════════════ */
+
+.hide-mobile {
+    display: none !important;
+}
+
+.show-mobile {
+    display: block !important;
+}
+
+@media (min-width: 768px) {
+    .hide-mobile {
+        display: block !important;
+    }
+    
+    .show-mobile {
+        display: none !important;
+    }
+}
+
+/* Spacing utilities for mobile */
+@media (max-width: 767px) {
+    .px-mobile-0 { padding-left: 0 !important; padding-right: 0 !important; }
+    .py-mobile-0 { padding-top: 0 !important; padding-bottom: 0 !important; }
+    .mx-mobile-0 { margin-left: 0 !important; margin-right: 0 !important; }
+    .my-mobile-0 { margin-top: 0 !important; margin-bottom: 0 !important; }
+}
+</style>

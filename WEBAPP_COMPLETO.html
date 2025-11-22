@@ -1,0 +1,1408 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#4a148c">
+    <title>Modelagem Cinética - Lab4XP</title>
+    
+
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #4a148c;
+            --secondary: #6a1b9a;
+            --bg: #0f0f1e;
+            --card: #1a1a2e;
+            --text: #e8eaed;
+        }
+        html, body { 
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding-bottom: 80px;
+            font-size: 15px;
+        }
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 3px 1rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .header h1 { 
+            font-size: 1.75rem; 
+            font-weight: 600; 
+            margin: 0;
+            padding: 0;
+            line-height: 1.2;
+        }
+        .header p { 
+            font-size: 1.1rem; 
+            opacity: 0.95; 
+            margin: 0;
+            padding: 0;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 1rem; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-value { font-size: 1.6rem; font-weight: 600; margin-bottom: 0.25rem; }
+        .stat-label { font-size: 1rem; opacity: 0.9; }
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .card.open { box-shadow: 0 8px 24px rgba(74, 20, 140, 0.3); }
+        .card-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 1.2rem;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-header:active { transform: scale(0.98); }
+        .card-icon { font-size: 1.2rem; transition: transform 0.3s; }
+        .card.open .card-icon { transform: rotate(180deg); }
+        .card-body { padding: 1rem; display: none; animation: fadeIn 0.3s; }
+        .card.open .card-body { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-info {
+            background: rgba(74, 20, 140, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 3px solid var(--primary);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+        .card img {
+            width: 100%;
+            border-radius: 8px;
+            margin: 1rem 0;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .card img:hover { transform: scale(1.02); }
+        .btn-group { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+        .btn {
+            flex: 1;
+            min-width: 130px;
+            padding: 0.85rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            background: rgba(74, 20, 140, 0.1);
+            padding: 0.25rem;
+            border-radius: 8px;
+        }
+        .tab {
+            flex: 1;
+            padding: 0.65rem;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-size: 1rem;
+            font-weight: 500;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        /* DRAWER (Chatbot) */
+        .drawer {
+            position: fixed;
+            right: -800px;
+            top: 0;
+            width: 800px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: -4px 0 12px rgba(0,0,0,0.3);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+        .drawer.open { right: 0; }
+        .drawer-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .drawer-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+        .chat-messages {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .chat-message {
+            padding: 0.85rem;
+            border-radius: 8px;
+            max-width: 85%;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        .chat-message.user {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            align-self: flex-end;
+            margin-left: auto;
+        }
+        .chat-message.bot {
+            background: rgba(74, 20, 140, 0.2);
+            align-self: flex-start;
+        }
+        .drawer-footer {
+            padding: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .chat-input-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .chat-input {
+            flex: 1;
+            padding: 0.85rem;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1rem;
+        }
+        .chat-send {
+            padding: 0.85rem 1.3rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        /* Report Drawer */
+        .report-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .report-option {
+            background: rgba(74, 20, 140, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .report-option:hover {
+            border-color: var(--primary);
+            background: rgba(74, 20, 140, 0.2);
+        }
+        .report-option.selected {
+            border-color: var(--primary);
+            background: rgba(74, 20, 140, 0.3);
+        }
+        .report-option-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+        .report-option-desc {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+        .custom-prompt-section {
+            background: rgba(74, 20, 140, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+        .custom-prompt-label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        .custom-prompt-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 0.85rem;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+        }
+        .generate-report-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.2s;
+        }
+        .generate-report-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(74, 20, 140, 0.4);
+        }
+        .generate-report-btn:active {
+            transform: translateY(0);
+        }
+        
+        .report-tab-content {
+            animation: fadeIn 0.3s;
+        }
+        
+        .historico-item {
+            background: rgba(74, 20, 140, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid var(--primary);
+        }
+        
+        .historico-item:hover {
+            background: rgba(74, 20, 140, 0.2);
+            transform: translateX(5px);
+        }
+        
+        .historico-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .historico-item-title {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        
+        .historico-item-date {
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+        
+        .historico-item-preview {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            line-height: 1.4;
+            margin-top: 0.5rem;
+        }
+        
+        .historico-item-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        
+        .historico-btn {
+            padding: 0.4rem 0.8rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .historico-btn:hover {
+            background: var(--secondary);
+        }
+        
+        .quick-actions {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card);
+            padding: 1rem;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.3);
+            display: flex;
+            gap: 0.5rem;
+            z-index: 99;
+        }
+        .quick-btn {
+            flex: 1;
+            padding: 0.85rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .quick-btn:active { transform: scale(0.95); }
+        
+        .testimonials {
+            margin: 2rem 0;
+        }
+        .testimonials h2 {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            font-weight: 500;
+        }
+        .testimonial {
+            background: rgba(74, 20, 140, 0.08);
+            padding: 1.3rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+        .testimonial:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(74, 20, 140, 0.2);
+        }
+        .testimonial-text {
+            font-style: italic;
+            line-height: 1.7;
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+        }
+        .testimonial-author {
+            font-weight: 500;
+            color: var(--primary);
+            font-size: 1rem;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text);
+            opacity: 0.7;
+        }
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.2);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .header { padding: 3px 0.5rem; }
+            .header h1 { font-size: 1.4rem; margin: 0; }
+            .header p { font-size: 1rem; margin: 0; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .stat-value { font-size: 1.4rem; }
+            .stat-label { font-size: 0.95rem; }
+            .card-header { font-size: 1rem; }
+            .drawer { width: 100%; right: -100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Para uma maior fluidade: Moda Cinética</h1>
+    </div>
+    
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">-50%</div>
+                <div class="stat-label">Devoluções</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">+60%</div>
+                <div class="stat-label">Satisfação</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">+60%</div>
+                <div class="stat-label">Recompra</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">R$ 3,27M</div>
+                <div class="stat-label">Impacto/Ano</div>
+            </div>
+        </div>
+        
+        <div class="testimonials">
+            <h2>💬 O Que Dizem as Clientes</h2>
+            
+            <div class="testimonial">
+                <p class="testimonial-text">
+                    "Antes eu comprava 3 calças por ano porque sempre desgastavam no gancho. Com a modelagem cinética, estou há 1 ano com a mesma calça e ela continua perfeita. Além disso, posso sentar, me movimentar e até correr para pegar o ônibus sem desconforto. Valeu cada centavo!"
+                </p>
+                <p class="testimonial-author">— Maria Silva, 34 anos, Analista Financeira, São Paulo</p>
+            </div>
+            
+            <div class="testimonial" style="border-left-color: var(--secondary);">
+                <p class="testimonial-text">
+                    "Trabalho em escritório e depois vou direto para a academia. Antes precisava levar roupa extra. Agora, com as peças de modelagem cinética, vou do trabalho para o treino sem problema. É confortável, bonita e prática. Economizei tempo e dinheiro!"
+                </p>
+                <p class="testimonial-author">— Ana Paula Costa, 28 anos, Gerente de Projetos, Rio de Janeiro</p>
+            </div>
+        </div>
+        
+        <div id="container"></div>
+    </div>
+    
+    <!-- Drawer (Chatbot) -->
+    <div class="drawer" id="chatDrawer">
+        <div class="drawer-header">
+            <h3 id="drawerTitle">Chat IA</h3>
+            <button class="drawer-close" onclick="closeDrawer('chat')">×</button>
+        </div>
+        <div class="drawer-body">
+            <div class="chat-messages" id="chatMessages"></div>
+        </div>
+        <div class="drawer-footer">
+            <div class="chat-input-group">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Digite sua pergunta..." onkeypress="if(event.key==='Enter') sendMessage()">
+                <button class="chat-send" onclick="sendMessage()">Enviar</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Drawer (Relatório Personalizado) -->
+    <div class="drawer" id="reportDrawer">
+        <div class="drawer-header">
+            <h3>📄 Relatório Completo</h3>
+            <button class="drawer-close" onclick="closeDrawer('report')">×</button>
+        </div>
+        <div class="drawer-body">
+            <!-- Tabs para Novo Relatório e Histórico -->
+            <div class="tabs" style="margin-bottom: 1.5rem;">
+                <button class="tab active" onclick="switchReportTab('novo')">📝 Novo Relatório</button>
+                <button class="tab" onclick="switchReportTab('historico')">📚 Histórico</button>
+                <button class="tab" onclick="switchReportTab('visualizar')" id="tabVisualizar" style="display:none;">👁️ Visualizar</button>
+            </div>
+            
+            <!-- Conteúdo: Novo Relatório -->
+            <div id="reportTabNovo" class="report-tab-content">
+                <p style="background: rgba(74, 20, 140, 0.1); padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem;">
+                    💡 <strong>Relatórios com 3500+ palavras:</strong> Texto simples em parágrafos longos, formato TXT para fácil leitura.
+                </p>
+                <h4 style="margin-bottom: 1rem; color: var(--primary);">Escolha o foco do relatório:</h4>
+            
+            <div class="report-options">
+                <div class="report-option selected" onclick="selectReportOption(this, 'geral')" data-type="geral">
+                    <div class="report-option-title">Análise Geral Completa</div>
+                    <div class="report-option-desc">Relatório abrangente com todas as 15 análises, cobrindo todos os aspectos da modelagem cinética.</div>
+                </div>
+                
+                <div class="report-option" onclick="selectReportOption(this, 'financeiro')" data-type="financeiro">
+                    <div class="report-option-title">Foco Financeiro e ROI</div>
+                    <div class="report-option-desc">Ênfase em impactos financeiros, redução de custos, aumento de receita e retorno sobre investimento.</div>
+                </div>
+                
+                <div class="report-option" onclick="selectReportOption(this, 'produto')" data-type="produto">
+                    <div class="report-option-title">Desenvolvimento de Produto</div>
+                    <div class="report-option-desc">Foco em design, ergonomia, materiais e especificações técnicas para desenvolvimento de produtos.</div>
+                </div>
+                
+                <div class="report-option" onclick="selectReportOption(this, 'mercado')" data-type="mercado">
+                    <div class="report-option-title">Estratégia de Mercado</div>
+                    <div class="report-option-desc">Análise de segmentação, nichos, tendências geracionais e oportunidades de mercado.</div>
+                </div>
+                
+                <div class="report-option" onclick="selectReportOption(this, 'operacional')" data-type="operacional">
+                    <div class="report-option-title">Eficiência Operacional</div>
+                    <div class="report-option-desc">Foco em processos industriais, eficiência produtiva e otimização de operações.</div>
+                </div>
+            </div>
+            
+            <div class="custom-prompt-section">
+                <label class="custom-prompt-label">Ou personalize seu relatório:</label>
+                <textarea 
+                    class="custom-prompt-textarea" 
+                    id="customReportPrompt" 
+                    placeholder="Exemplo: 'Quero um relatório focado em sustentabilidade e impacto ambiental dos materiais' ou 'Análise voltada para o público jovem (18-30 anos)'"
+                ></textarea>
+                <p style="font-size: 0.9rem; opacity: 0.7; margin-top: 0.5rem;">
+                    💡 Dica: Seja específico sobre o que você quer enfatizar no relatório
+                </p>
+            </div>
+            
+            <div class="custom-prompt-section" style="margin-top: 1.5rem;">
+                <label class="custom-prompt-label">
+                    <input type="checkbox" id="sendEmailCheckbox" style="margin-right: 0.5rem;">
+                    📧 Enviar relatório por email
+                </label>
+                <input 
+                    type="email" 
+                    class="custom-prompt-textarea" 
+                    id="emailDestino" 
+                    placeholder="seu@email.com (deixe vazio para usar seu email do Google)"
+                    style="margin-top: 0.5rem; display: none;"
+                />
+                <p style="font-size: 0.85rem; opacity: 0.7; margin-top: 0.5rem; display: none;" id="emailHint">
+                    💡 O relatório será enviado como PDF anexado
+                </p>
+            </div>
+            </div>
+            
+            <!-- Conteúdo: Histórico -->
+            <div id="reportTabHistorico" class="report-tab-content" style="display:none;">
+                <div id="historicoLista" style="max-height: 70vh; overflow-y: auto;">
+                    <p style="text-align:center; padding:2rem; opacity:0.6;">Carregando histórico...</p>
+                </div>
+            </div>
+            
+            <!-- Conteúdo: Visualizar Relatório -->
+            <div id="reportTabVisualizar" class="report-tab-content" style="display:none;">
+                <div style="margin-bottom: 1rem; display: flex; gap: 0.5rem;">
+                    <button class="btn btn-outline" onclick="downloadRelatorioAtual()" style="flex:1;">
+                        📥 Download TXT
+                    </button>
+                    <button class="btn btn-outline" onclick="voltarParaHistorico()" style="flex:1;">
+                        ← Voltar
+                    </button>
+                </div>
+                <div id="relatorioConteudo" style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 8px; max-height: 65vh; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 0.9rem; line-height: 1.8; white-space: pre-wrap;">
+                </div>
+            </div>
+        </div>
+        <div class="drawer-footer">
+            <button class="generate-report-btn" onclick="generateCustomReport()" id="btnGerarRelatorio">
+                Gerar Relatório Completo (3500+ palavras)
+            </button>
+        </div>
+    </div>
+    
+    <!-- Drawer (Relatório Rápido) -->
+    <div class="drawer" id="quickReportDrawer">
+        <div class="drawer-header">
+            <h3>⚡ Relatório Rápido</h3>
+            <button class="drawer-close" onclick="closeDrawer('quickReport')">×</button>
+        </div>
+        <div class="drawer-body">
+            <!-- Tabs para Novo Relatório e Histórico -->
+            <div class="tabs" style="margin-bottom: 1.5rem;">
+                <button class="tab active" onclick="switchQuickReportTab('novo')">📝 Novo Relatório</button>
+                <button class="tab" onclick="switchQuickReportTab('historico')">📚 Histórico</button>
+                <button class="tab" onclick="switchQuickReportTab('visualizar')" id="tabQuickVisualizar" style="display:none;">👁️ Visualizar</button>
+            </div>
+            
+            <!-- Conteúdo: Novo Relatório Rápido -->
+            <div id="quickReportTabNovo" class="report-tab-content">
+                <p style="background: rgba(74, 20, 140, 0.1); padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem;">
+                    ⚡ <strong>Relatório Rápido:</strong> Resumo executivo com 3500+ palavras, análise geral de todas as 15 dimensões em texto corrido.
+                </p>
+                
+                <div class="custom-prompt-section">
+                    <label class="custom-prompt-label">Personalize o foco (opcional):</label>
+                    <textarea 
+                        class="custom-prompt-textarea" 
+                        id="customQuickReportPrompt" 
+                        placeholder="Exemplo: 'Foque em sustentabilidade e impacto ambiental' ou 'Análise voltada para o público jovem'"
+                        style="min-height: 80px;"
+                    ></textarea>
+                </div>
+                
+                <div class="custom-prompt-section" style="margin-top: 1rem;">
+                    <label class="custom-prompt-label">
+                        <input type="checkbox" id="sendQuickEmailCheckbox" style="margin-right: 0.5rem;">
+                        📧 Enviar relatório por email
+                    </label>
+                    <input 
+                        type="email" 
+                        class="custom-prompt-textarea" 
+                        id="emailQuickDestino" 
+                        placeholder="seu@email.com (deixe vazio para usar seu email do Google)"
+                        style="margin-top: 0.5rem; display: none; min-height: 40px;"
+                    />
+                </div>
+            </div>
+            
+            <!-- Conteúdo: Histórico Rápido -->
+            <div id="quickReportTabHistorico" class="report-tab-content" style="display:none;">
+                <div id="quickHistoricoLista" style="max-height: 70vh; overflow-y: auto;">
+                    <p style="text-align:center; padding:2rem; opacity:0.6;">Carregando histórico...</p>
+                </div>
+            </div>
+            
+            <!-- Conteúdo: Visualizar Relatório Rápido -->
+            <div id="quickReportTabVisualizar" class="report-tab-content" style="display:none;">
+                <div style="margin-bottom: 1rem; display: flex; gap: 0.5rem;">
+                    <button class="btn btn-outline" onclick="downloadQuickRelatorioAtual()" style="flex:1;">
+                        📥 Download TXT
+                    </button>
+                    <button class="btn btn-outline" onclick="voltarParaQuickHistorico()" style="flex:1;">
+                        ← Voltar
+                    </button>
+                </div>
+                <div id="quickRelatorioConteudo" style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 8px; max-height: 65vh; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 0.9rem; line-height: 1.8; white-space: pre-wrap;">
+                </div>
+            </div>
+        </div>
+        <div class="drawer-footer">
+            <button class="generate-report-btn" onclick="generateQuickReportFromDrawer()" id="btnGerarRelatorioRapido">
+                Gerar Relatório Rápido (3500+ palavras)
+            </button>
+        </div>
+    </div>
+    
+    <div class="quick-actions">
+        <button class="quick-btn" onclick="expandAll()">📊 Expandir</button>
+        <button class="quick-btn" onclick="collapseAll()">📁 Fechar</button>
+        <button class="quick-btn" onclick="openQuickReportDrawer()" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">⚡ Relatório Rápido</button>
+        <button class="quick-btn" onclick="openReportDrawer()">📄 Relatório Completo</button>
+    </div>
+    
+    <script>
+        console.log('🚀 Script carregando...');
+        
+        const ANALYSES = [
+            { id: 1, titulo: 'Conforto Sensorial', img: '13POZUiL7gXIG9y5fSgTckgSlQ-G1FFQd', desc: 'Análise tátil comparativa entre modelagem cinética e tradicional', insight: 'Violin plot mostrando distribuição de conforto por material', sheet: '01_Conforto_Sensorial' },
+            { id: 2, titulo: 'Espessura e Clima', img: '1DHna_ubABBbx1Bwwp0DGpLPzDKrNwUtu', desc: 'Satisfação por clima e adaptação térmica', insight: 'Histograma comparativo de satisfação em diferentes climas', sheet: '02_Espessura_Clima' },
+            { id: 3, titulo: 'Fatores de Decisão', img: '1KWm7WZn2E8W9LZDqmy8UnusmIJsfAwQ9', desc: 'Prioridades do consumidor na decisão de compra', insight: 'Barras 100% empilhadas comparando importância de fatores', sheet: '03_Fatores_Decisao' },
+            { id: 4, titulo: 'Preferência de Corte', img: '1alj1z0XwQcHDYjD8914lrtlHuEJ54lBt', desc: 'Versatilidade de uso por tipo de corte e ocasião', insight: 'Análise cruzada de preferência de corte por ocasião', sheet: '04_Preferencia_Corte' },
+            { id: 5, titulo: 'Distribuição de Preço', img: '1xoIjBnWJeUKmY3LfRUawug2yW7B00qoj', desc: 'Análise de satisfação e recompra por faixa de preço', insight: 'KDE mostrando distribuição de preço por tipo de corte', sheet: '05_Distribuicao_Preco' },
+            { id: 6, titulo: 'Motivos de Devolução', img: '1pzBlPuE3fikZ1oOU-tn8CN6mlAFUo_5I', desc: '💰 Impacto: R$ 700.000/ano em redução de devoluções', insight: 'Comparação de taxas de devolução por motivo', sheet: '06_Motivos_Devolucao' },
+            { id: 7, titulo: 'Perfil Ergonômico Blusa', img: '19NZX7dB5g_y-s54koTD5vzDBIsLRNovP', desc: 'Análise multidimensional de aspectos ergonômicos', insight: 'Radar chart comparando dimensões de conforto', sheet: '07_Perfil_Ergonomico_Blusa' },
+            { id: 8, titulo: 'Perfil Ergonômico Calça', img: '15sGI8MNMKvXw9qQiovRtO8-kLUxSnTN1', desc: 'Análise multidimensional específica para calças', insight: 'Radar chart com métricas de ergonomia lower body', sheet: '08_Perfil_Ergonomico_Calca' },
+            { id: 9, titulo: 'Amplitude de Movimento', img: '1gxdItrzi6Z00DfQVDUq4OUiJJWqijEnf', desc: 'Quanto mais graus, mais liberdade de movimento', insight: 'Violin plot mostrando amplitude em graus', sheet: '09_Amplitude_Movimento' },
+            { id: 10, titulo: 'Conforto em Movimento', img: '1kLSG2Xf0XGR2HdvoE3G6UrcCnljam15Y', desc: 'Onde sua roupa está no mapa conforto vs mobilidade', insight: 'KDE 2D mapeando conforto e mobilidade', sheet: '10_Conforto_Movimento' },
+            { id: 11, titulo: 'Eficiência Industrial', img: '1wS5Wcme97KYFP32l6AHUrU24T-7iRmpx', desc: '💰 Impacto: R$ 120.000/ano em ganhos de eficiência', insight: 'Comparação de métricas de processo produtivo', sheet: '11_Eficiencia_Industrial' },
+            { id: 12, titulo: 'NPS por Material', img: '1O1w5UxIIwKVVtiLgnnEB109WwhSJ_IG_', desc: '💰 Impacto: R$ 500.000/ano em fidelização', insight: 'Violin plot split comparando NPS por material', sheet: '12_NPS_Material' },
+            { id: 13, titulo: 'Tendências Geracionais', img: '1g4qfqaXzNK4FWkmMOcL-xwFs5duIJNfc', desc: 'Perfil de preferências por geração', insight: 'Radar multi-gerações mostrando prioridades', sheet: '13_Tendencias_Geracionais' },
+            { id: 14, titulo: 'Nicho de Mercado', img: '12eORrNowMHyqrYbenrU1s8jCtpobRfPj', desc: '💰 Impacto: R$ 1.200.000/ano - Onde investir?', insight: 'KDE mostrando densidade de oportunidades', sheet: '14_Nicho_Mercado' },
+            { id: 15, titulo: 'Adoção de Inovação', img: '1cqlq0mBB1WQmkf92C_i2IZmO14ALpAPv', desc: 'Perfil do consumidor e abertura para inovação', insight: 'Barras mostrando disposição para experimentar', sheet: '15_Adocao_Inovacao' }
+        ];
+        
+        let currentChatId = null;
+        
+        function renderCards() {
+            const container = document.getElementById('container');
+            ANALYSES.forEach(a => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.id = 'card-' + a.id;
+                
+                // Criar HTML de forma mais segura
+                const cardHTML = `
+                    <div class="card-header" onclick="toggleCard(${a.id})">
+                        <span>${a.titulo}</span>
+                        <span class="card-icon">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-info">
+                            <div style="margin-bottom: 0.5rem;">📋 ${a.desc}</div>
+                            <div style="font-style: italic; opacity: 0.9;">💡 ${a.insight}</div>
+                        </div>
+                        <div class="tabs">
+                            <button class="tab active" onclick="switchTab(${a.id}, 'graph')">📊 Gráfico</button>
+                            <button class="tab" onclick="switchTab(${a.id}, 'chat')">💬 Chat IA</button>
+                        </div>
+                        <div class="tab-content active" id="tab-graph-${a.id}">
+                            <img src="https://lh3.googleusercontent.com/d/${a.img}=w1000" alt="Gráfico ${a.id}" loading="lazy">
+                            <div class="btn-group">
+                                <button class="btn btn-outline" onclick="downloadGraph(${a.id})">💾 Download</button>
+                                <button class="btn" onclick="openChat(${a.id})">💬 Abrir Chat</button>
+                            </div>
+                        </div>
+                        <div class="tab-content" id="tab-chat-${a.id}">
+                            <div style="text-align:center; padding:2rem;">
+                                <p style="margin-bottom:1rem;">Converse com a IA sobre esta análise</p>
+                                <button class="btn" onclick="openChat(${a.id})">💬 Iniciar Conversa</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                card.innerHTML = cardHTML;
+                container.appendChild(card);
+            });
+            console.log('✅ 15 cards criados!');
+        }
+        
+        function toggleCard(id) {
+            const card = document.getElementById('card-' + id);
+            const wasOpen = card.classList.contains('open');
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('open'));
+            if (!wasOpen) {
+                card.classList.add('open');
+                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+        
+        function switchTab(id, tab) {
+            const card = document.getElementById('card-' + id);
+            card.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            card.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            card.querySelector('.tab[onclick*="' + tab + '"]').classList.add('active');
+            document.getElementById('tab-' + tab + '-' + id).classList.add('active');
+        }
+        
+        function expandAll() {
+            document.querySelectorAll('.card').forEach(c => c.classList.add('open'));
+        }
+        
+        function collapseAll() {
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('open'));
+        }
+        
+        function downloadGraph(id) {
+            const analysis = ANALYSES.find(a => a.id === id);
+            const img = document.querySelector('#card-' + id + ' img');
+            const a = document.createElement('a');
+            a.href = img.src;
+            a.download = 'analise_' + id.toString().padStart(2, '0') + '.png';
+            a.target = '_blank';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+        
+        function openChat(id) {
+            currentChatId = id;
+            const analysis = ANALYSES.find(a => a.id === id);
+            document.getElementById('drawerTitle').textContent = '🤖 ' + analysis.titulo;
+            document.getElementById('chatMessages').innerHTML = '<div class="chat-message bot">Olá! Sou a IA especializada em ' + analysis.titulo + '. Como posso ajudar?</div>';
+            document.getElementById('chatDrawer').classList.add('open');
+            document.getElementById('chatInput').focus();
+        }
+        
+        function closeDrawer(type) {
+            if (type === 'chat') {
+                document.getElementById('chatDrawer').classList.remove('open');
+            } else if (type === 'report') {
+                document.getElementById('reportDrawer').classList.remove('open');
+            } else if (type === 'quickReport') {
+                document.getElementById('quickReportDrawer').classList.remove('open');
+            } else {
+                // Fechar todos
+                document.getElementById('chatDrawer').classList.remove('open');
+                document.getElementById('reportDrawer').classList.remove('open');
+                document.getElementById('quickReportDrawer').classList.remove('open');
+            }
+        }
+        
+        // Gerenciamento de tabs do drawer de relatório completo
+        function switchReportTab(tab) {
+            // Atualizar tabs
+            document.querySelectorAll('#reportDrawer .tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Atualizar conteúdo
+            document.querySelectorAll('#reportDrawer .report-tab-content').forEach(c => c.style.display = 'none');
+            document.getElementById('reportTab' + tab.charAt(0).toUpperCase() + tab.slice(1)).style.display = 'block';
+            
+            // Carregar histórico se necessário
+            if (tab === 'historico') {
+                carregarHistoricoCompleto();
+            }
+            
+            // Mostrar/ocultar botão de gerar
+            document.getElementById('btnGerarRelatorio').style.display = tab === 'novo' ? 'block' : 'none';
+        }
+        
+        // Gerenciamento de tabs do drawer de relatório rápido
+        function switchQuickReportTab(tab) {
+            // Atualizar tabs
+            document.querySelectorAll('#quickReportDrawer .tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Atualizar conteúdo
+            document.querySelectorAll('#quickReportDrawer .report-tab-content').forEach(c => c.style.display = 'none');
+            document.getElementById('quickReportTab' + tab.charAt(0).toUpperCase() + tab.slice(1)).style.display = 'block';
+            
+            // Carregar histórico se necessário
+            if (tab === 'historico') {
+                carregarHistoricoRapido();
+            }
+            
+            // Mostrar/ocultar botão de gerar
+            document.getElementById('btnGerarRelatorioRapido').style.display = tab === 'novo' ? 'block' : 'none';
+        }
+        
+        // Carregar histórico de relatórios completos
+        function carregarHistoricoCompleto() {
+            const container = document.getElementById('historicoLista');
+            container.innerHTML = '<p style="text-align:center; padding:2rem; opacity:0.6;">Carregando...</p>';
+            
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function(historico) {
+                        renderizarHistorico(historico, 'completo', container);
+                    })
+                    .withFailureHandler(function(error) {
+                        container.innerHTML = '<p style="text-align:center; padding:2rem; color:red;">Erro ao carregar histórico</p>';
+                    })
+                    .obterHistoricoRelatorios('completo', 20);
+            } else {
+                container.innerHTML = '<p style="text-align:center; padding:2rem; opacity:0.6;">Modo demonstração - sem histórico</p>';
+            }
+        }
+        
+        // Carregar histórico de relatórios rápidos
+        function carregarHistoricoRapido() {
+            const container = document.getElementById('quickHistoricoLista');
+            container.innerHTML = '<p style="text-align:center; padding:2rem; opacity:0.6;">Carregando...</p>';
+            
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function(historico) {
+                        renderizarHistorico(historico, 'rapido', container);
+                    })
+                    .withFailureHandler(function(error) {
+                        container.innerHTML = '<p style="text-align:center; padding:2rem; color:red;">Erro ao carregar histórico</p>';
+                    })
+                    .obterHistoricoRelatorios('rapido', 20);
+            } else {
+                container.innerHTML = '<p style="text-align:center; padding:2rem; opacity:0.6;">Modo demonstração - sem histórico</p>';
+            }
+        }
+        
+        // Renderizar lista de histórico
+        function renderizarHistorico(historico, tipo, container) {
+            if (!historico || historico.length === 0) {
+                container.innerHTML = '<p style="text-align:center; padding:2rem; opacity:0.6;">Nenhum relatório gerado ainda</p>';
+                return;
+            }
+            
+            let html = '';
+            historico.forEach(item => {
+                const data = item.timestamp.replace('_', ' às ').replace(/-/g, '/');
+                html += `
+                    <div class="historico-item">
+                        <div class="historico-item-header">
+                            <div class="historico-item-title">${item.nomeArquivo}</div>
+                            <div class="historico-item-date">${data}</div>
+                        </div>
+                        ${item.focoPersonalizado ? `<div style="font-size:0.85rem; opacity:0.7; margin-top:0.25rem;">🎯 ${item.focoPersonalizado}</div>` : ''}
+                        <div class="historico-item-preview">${item.preview}</div>
+                        <div class="historico-item-actions">
+                            <button class="historico-btn" onclick="visualizarRelatorio('${item.fileId}', '${tipo}')">
+                                👁️ Visualizar
+                            </button>
+                            <button class="historico-btn" onclick="downloadRelatorioHistorico('${item.downloadUrl}', '${item.nomeArquivo}')">
+                                📥 Download
+                            </button>
+                            <button class="historico-btn" onclick="abrirNoDrive('${item.url}')">
+                                ☁️ Drive
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        let relatorioAtualFileId = null;
+        let relatorioAtualNome = null;
+        let relatorioAtualDownloadUrl = null;
+        
+        // Visualizar relatório
+        function visualizarRelatorio(fileId, tipo) {
+            relatorioAtualFileId = fileId;
+            
+            const drawer = tipo === 'rapido' ? 'quickReportDrawer' : 'reportDrawer';
+            const tabVisualizar = tipo === 'rapido' ? 'tabQuickVisualizar' : 'tabVisualizar';
+            const conteudoDiv = tipo === 'rapido' ? 'quickRelatorioConteudo' : 'relatorioConteudo';
+            
+            // Mostrar tab de visualizar
+            document.getElementById(tabVisualizar).style.display = 'block';
+            document.getElementById(tabVisualizar).click();
+            
+            // Carregar conteúdo
+            const container = document.getElementById(conteudoDiv);
+            container.innerHTML = '<p style="text-align:center; padding:2rem;">Carregando relatório...</p>';
+            
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function(conteudo) {
+                        container.textContent = conteudo;
+                    })
+                    .withFailureHandler(function(error) {
+                        container.innerHTML = '<p style="text-align:center; padding:2rem; color:red;">Erro ao carregar relatório</p>';
+                    })
+                    .obterConteudoRelatorio(fileId);
+            } else {
+                container.textContent = 'Modo demonstração - conteúdo não disponível';
+            }
+        }
+        
+        // Voltar para histórico
+        function voltarParaHistorico() {
+            document.getElementById('tabVisualizar').style.display = 'none';
+            switchReportTab('historico');
+        }
+        
+        function voltarParaQuickHistorico() {
+            document.getElementById('tabQuickVisualizar').style.display = 'none';
+            switchQuickReportTab('historico');
+        }
+        
+        // Download do relatório atual visualizado
+        function downloadRelatorioAtual() {
+            if (relatorioAtualFileId) {
+                const url = `https://drive.google.com/uc?export=download&id=${relatorioAtualFileId}`;
+                window.open(url, '_blank');
+            }
+        }
+        
+        function downloadQuickRelatorioAtual() {
+            if (relatorioAtualFileId) {
+                const url = `https://drive.google.com/uc?export=download&id=${relatorioAtualFileId}`;
+                window.open(url, '_blank');
+            }
+        }
+        
+        // Download de relatório do histórico
+        function downloadRelatorioHistorico(downloadUrl, nomeArquivo) {
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.download = nomeArquivo;
+            a.target = '_blank';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+        
+        // Abrir no Drive
+        function abrirNoDrive(url) {
+            window.open(url, '_blank');
+        }
+        
+        function openReportDrawer() {
+            closeDrawer(); // Fechar outros drawers
+            document.getElementById('reportDrawer').classList.add('open');
+        }
+        
+        let selectedReportType = 'geral';
+        
+        function selectReportOption(element, type) {
+            // Remove seleção anterior
+            document.querySelectorAll('.report-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Adiciona seleção atual
+            element.classList.add('selected');
+            selectedReportType = type;
+            
+            // Limpa prompt customizado se selecionou uma opção pré-definida
+            if (type !== 'custom') {
+                document.getElementById('customReportPrompt').value = '';
+            }
+        }
+        
+        // Controlar visibilidade dos campos de email
+        document.addEventListener('DOMContentLoaded', function() {
+            // Relatório Completo
+            const checkbox = document.getElementById('sendEmailCheckbox');
+            const emailInput = document.getElementById('emailDestino');
+            
+            if (checkbox) {
+                checkbox.addEventListener('change', function() {
+                    emailInput.style.display = this.checked ? 'block' : 'none';
+                });
+            }
+            
+            // Relatório Rápido
+            const quickCheckbox = document.getElementById('sendQuickEmailCheckbox');
+            const quickEmailInput = document.getElementById('emailQuickDestino');
+            
+            if (quickCheckbox) {
+                quickCheckbox.addEventListener('change', function() {
+                    quickEmailInput.style.display = this.checked ? 'block' : 'none';
+                });
+            }
+        });
+        
+        function generateCustomReport() {
+            const customPrompt = document.getElementById('customReportPrompt').value.trim();
+            const sendEmail = document.getElementById('sendEmailCheckbox').checked;
+            const emailDestino = document.getElementById('emailDestino').value.trim();
+            
+            // Determinar o foco do relatório
+            let focusPrompt = '';
+            
+            if (customPrompt) {
+                // Usar prompt customizado
+                focusPrompt = customPrompt;
+            } else {
+                // Usar opção selecionada
+                switch(selectedReportType) {
+                    case 'financeiro':
+                        focusPrompt = 'Foque em impactos financeiros, ROI, redução de custos, aumento de receita e retorno sobre investimento. Quantifique valores sempre que possível.';
+                        break;
+                    case 'produto':
+                        focusPrompt = 'Foque em desenvolvimento de produto, design, ergonomia, materiais, especificações técnicas e inovações no produto.';
+                        break;
+                    case 'mercado':
+                        focusPrompt = 'Foque em estratégia de mercado, segmentação, nichos, tendências geracionais, oportunidades de mercado e posicionamento competitivo.';
+                        break;
+                    case 'operacional':
+                        focusPrompt = 'Foque em eficiência operacional, processos industriais, otimização de produção, redução de desperdícios e melhoria de processos.';
+                        break;
+                    default:
+                        focusPrompt = 'Forneça uma análise completa e abrangente de todos os aspectos.';
+                }
+            }
+            
+            // Fechar drawer
+            closeDrawer('report');
+            
+            // Gerar relatório com foco personalizado
+            if (sendEmail) {
+                generateFullReportWithEmail(focusPrompt, emailDestino);
+            } else {
+                generateFullReport(focusPrompt);
+            }
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            const messagesDiv = document.getElementById('chatMessages');
+            messagesDiv.innerHTML += '<div class="chat-message user">' + message + '</div>';
+            input.value = '';
+            
+            messagesDiv.innerHTML += '<div class="chat-message bot"><div class="spinner" style="width:20px;height:20px;"></div></div>';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            
+            const analysis = ANALYSES.find(a => a.id === currentChatId);
+            
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function(result) {
+                        const lastBot = messagesDiv.querySelector('.chat-message.bot:last-child');
+                        lastBot.innerHTML = result.sucesso ? result.analise : 'Erro: ' + result.erro;
+                        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                    })
+                    .withFailureHandler(function(error) {
+                        const lastBot = messagesDiv.querySelector('.chat-message.bot:last-child');
+                        lastBot.innerHTML = 'Erro ao conectar: ' + error.message;
+                    })
+                    .analyzeWithGemini('1DomMU7g6etRO9G2CbCHgIxCvaUW-QxbQYyIstWkDKVY', analysis.sheet, 'chat', message);
+            } else {
+                setTimeout(() => {
+                    const lastBot = messagesDiv.querySelector('.chat-message.bot:last-child');
+                    lastBot.innerHTML = 'Resposta simulada: ' + analysis.desc + ' ' + message;
+                    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                }, 1000);
+            }
+        }
+        
+        // Abrir drawer de relatório rápido
+        function openQuickReportDrawer() {
+            closeDrawer(); // Fechar outros drawers
+            document.getElementById('quickReportDrawer').classList.add('open');
+            switchQuickReportTab('novo');
+        }
+        
+        // Gerar relatório rápido do drawer
+        function generateQuickReportFromDrawer() {
+            const customPrompt = document.getElementById('customQuickReportPrompt').value.trim();
+            const sendEmail = document.getElementById('sendQuickEmailCheckbox').checked;
+            const emailDestino = document.getElementById('emailQuickDestino').value.trim();
+            
+            // Fechar drawer
+            closeDrawer('quickReport');
+            
+            // Gerar relatório
+            if (sendEmail) {
+                gerarRelatorioRapidoComEmail(customPrompt, emailDestino);
+            } else {
+                gerarRelatorioRapido(customPrompt);
+            }
+        }
+        
+        function generateQuickReportNow() {
+            // Abrir drawer de relatório rápido
+            openQuickReportDrawer();
+        }
+        
+        // Gerar relatório rápido
+        function gerarRelatorioRapido(customPrompt) {
+            // Mostrar loading
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'reportLoading';
+            loadingDiv.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.9);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;';
+            loadingDiv.innerHTML = '<div class="spinner" style="width:60px;height:60px;margin-bottom:20px;"></div><h2>⚡ Gerando Relatório Rápido</h2><p style="margin-top:10px;opacity:0.8;">Coletando dados e gerando análise de 3500+ palavras...</p><p style="margin-top:5px;opacity:0.6;">Tempo estimado: 1-2 minutos</p>';
+            document.body.appendChild(loadingDiv);
+            
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function(result) {
+                        document.getElementById('reportLoading').remove();
+                        
+                        if (result.sucesso) {
+                            const arquivo = result.arquivo;
+                            
+                            // Baixar TXT
+                            if (arquivo && arquivo.downloadUrl) {
+                                downloadRelatorioHistorico(arquivo.downloadUrl, arquivo.nome);
+                            }
+                            
+                            let mensagem = '✅ Relatório Rápido gerado!\n\n';
+                            mensagem += '📥 Download do TXT iniciado\n\n';
+                            mensagem += '☁️ Salvo no Drive:\n' + arquivo.nome + '\n\n';
+                            mensagem += '🔗 Acesse:\n' + arquivo.url;
+                            
+                            alert(mensagem);
+                            
+                            // Abrir drawer no histórico
+                            openQuickReportDrawer();
+                            switchQuickReportTab('historico');
+                        } else {
+                            alert('❌ Erro: ' + result.erro);
+                        }
+                    })
+                    .withFailureHandler(function(error) {
+                        document.getElementById('reportLoading').remove();
+                        alert('❌ Erro de conexão: ' + error.message);
+                    })
+                    .generateQuickReport(customPrompt || '');
+            } else {
+                setTimeout(() => {
+                    document.getElementById('reportLoading').remove();
+                    alert('✅ Relatório rápido de teste!');
+                }, 2000);
+            }
+        }
+        
+        // Gerar relatório rápido com email
+        function gerarRelatorioRapidoComEmail(customPrompt, emailDestino) {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'reportLoading';
+            loadingDiv.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.9);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;';
+            loadingDiv.innerHTML = '<div class="spinner" style="width:60px;height:60px;margin-bottom:20px;"></div><h2>⚡ Gerando Relatório Rápido</h2><p style="margin-top:10px;opacity:0.8;">Coletando dados e gerando análise de 3500+ palavras...</p><p style="margin-top:5px;opacity:0.6;">📧 Email será enviado após geração</p>';
+            document.body.appendChild(loadingDiv);
+            
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function(result) {
+                        document.getElementById('reportLoading').remove();
+                        
+                        if (result.sucesso) {
+                            const arquivo = result.relatorio && result.relatorio.arquivo;
+                            
+                            if (arquivo && arquivo.downloadUrl) {
+                                downloadRelatorioHistorico(arquivo.downloadUrl, arquivo.nome);
+                            }
+                            
+                            let mensagem = '✅ Relatório gerado e enviado!\n\n';
+                            mensagem += '📥 Download do TXT iniciado\n\n';
+                            mensagem += '☁️ Salvo no Drive:\n' + arquivo.nome + '\n\n';
+                            
+                            if (result.email && result.email.sucesso) {
+                                mensagem += '📧 Email enviado para:\n' + result.email.destinatario;
+                            }
+                            
+                            alert(mensagem);
+                            
+                            openQuickReportDrawer();
+                            switchQuickReportTab('historico');
+                        } else {
+                            alert('❌ Erro: ' + result.erro);
+                        }
+                    })
+                    .withFailureHandler(function(error) {
+                        document.getElementById('reportLoading').remove();
+                        alert('❌ Erro de conexão: ' + error.message);
+                    })
+                    .gerarEEnviarRelatorioRapido(customPrompt || '', emailDestino || null, null);
+            } else {
+                setTimeout(() => {
+                    document.getElementById('reportLoading').remove();
+                    alert('✅ Relatório de teste!');
+                }, 2000);
+            }
+        }
+        
+        function generateFullReportWithEmail(focusPrompt, emailDestino) {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'reportLoading';
+            loadingDiv.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.9);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;';
+            loadingDiv.innerHTML = '<div class="spinner" style="width:60px;height:60px;margin-bottom:20px;"></div><h2>📄 Gerando Relatório Completo</h2><p style="margin-top:10px;opacity:0.8;">Processando 3 grupos de análises...</p><p style="margin-top:5px;opacity:0.6;">📧 Email será enviado após geração</p>';
+            document.body.appendChild(loadingDiv);
+            
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function(result) {
+                        document.getElementById('reportLoading').remove();
+                        
+                        if (result.sucesso) {
+                            const arquivo = result.relatorio && result.relatorio.arquivo;
+                            
+                            if (arquivo && arquivo.downloadUrl) {
+                                downloadRelatorioHistorico(arquivo.downloadUrl, arquivo.nome);
+                            }
+                            
+                            let mensagem = '✅ Relatório gerado e enviado!\n\n';
+                            mensagem += '📥 Download do TXT iniciado\n\n';
+                            mensagem += '☁️ Salvo no Drive:\n' + arquivo.nome + '\n\n';
+                            
+                            if (result.email && result.email.sucesso) {
+                                mensagem += '📧 Email enviado para:\n' + result.email.destinatario;
+                            }
+                            
+                            alert(mensagem);
+                            
+                            openReportDrawer();
+                            switchReportTab('historico');
+                        } else {
+                            alert('❌ Erro: ' + result.erro);
+                        }
+                    })
+                    .withFailureHandler(function(error) {
+                        document.getElementById('reportLoading').remove();
+                        alert('❌ Erro de conexão: ' + error.message);
+                    })
+                    .gerarEEnviarRelatorio(focusPrompt, emailDestino || null, null);
+            } else {
+                setTimeout(() => {
+                    document.getElementById('reportLoading').remove();
+                    alert('✅ Relatório de teste!');
+                }, 2000);
+            }
+        }
+        
+        function generateFullReport(customFocus) {
+            customFocus = customFocus || '';
+            
+            // Mostrar loading
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'reportLoading';
+            loadingDiv.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.9);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;';
+            loadingDiv.innerHTML = '<div class="spinner" style="width:60px;height:60px;margin-bottom:20px;"></div><h2>📄 Gerando Relatório Completo</h2><p style="margin-top:10px;opacity:0.8;">Processando 3 grupos de análises...</p><p style="margin-top:5px;opacity:0.6;">Gerando texto de 3500+ palavras</p><p id="reportProgress" style="margin-top:10px;font-size:14px;opacity:0.6;">Grupo 1/3...</p>';
+            document.body.appendChild(loadingDiv);
+            
+            if (typeof google !== 'undefined' && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function(result) {
+                        document.getElementById('reportLoading').remove();
+                        
+                        if (result.sucesso) {
+                            const arquivo = result.arquivo;
+                            
+                            // Baixar TXT
+                            if (arquivo && arquivo.downloadUrl) {
+                                downloadRelatorioHistorico(arquivo.downloadUrl, arquivo.nome);
+                            }
+                            
+                            let mensagem = '✅ Relatório Completo gerado!\n\n';
+                            mensagem += '📥 Download do TXT iniciado\n\n';
+                            mensagem += '☁️ Salvo no Drive:\n' + arquivo.nome + '\n\n';
+                            mensagem += '🔗 Acesse:\n' + arquivo.url;
+                            
+                            alert(mensagem);
+                            
+                            // Abrir drawer no histórico
+                            openReportDrawer();
+                            switchReportTab('historico');
+                        } else {
+                            let mensagemErro = '❌ Erro ao gerar relatório\n\n';
+                            mensagemErro += result.erro + '\n\n';
+                            mensagemErro += 'Verifique:\n';
+                            mensagemErro += '• GEMINI_API_KEY configurada\n';
+                            mensagemErro += '• Abas de dados existem\n';
+                            mensagemErro += '• Conexão com internet';
+                            alert(mensagemErro);
+                        }
+                    })
+                    .withFailureHandler(function(error) {
+                        document.getElementById('reportLoading').remove();
+                        alert('❌ Erro de conexão: ' + error.message + '\n\nTente novamente.');
+                    })
+                    .generateFullReportWithGemini(customFocus);
+            } else {
+                setTimeout(() => {
+                    document.getElementById('reportLoading').remove();
+                    alert('✅ Relatório de teste!');
+                }, 2000);
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('%c🎨 MODELAGEM CINÉTICA v6.0', 'font-size: 20px; font-weight: bold; color: #667eea;');
+            console.log('%c15 Análises + Chat IA + Relatório Completo', 'font-size: 14px; color: #764ba2;');
+            renderCards();
+            console.log('✅ Sistema pronto!');
+        });
+    </script>
+</body>
+</html>
+
+
